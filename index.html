@@ -1,1041 +1,1052 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>색상 AI 비전 인식 테스트</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXOPLANET</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Michroma&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ── Design tokens · white-bg, dual-theme ── */
+/* Layout: 좌측 행성 상태 패널(상대/나) + 우측 테이블(제시 카드, 손패, 행동, 기록) */
 :root {
-  --bg:         #ffffff;
-  --bg-2:       #f8fafc;
-  --bg-3:       #f1f5f9;
-  --panel:      #ffffff;
-  --border:     #e2e8f0;
-  --text:       #1e293b;
-  --muted:      #64748b;
-  --subtle:     #94a3b8;
-  --accent:     #3b82f6;
-  --accent-bg:  #eff6ff;
-  --success:    #22c55e;
-  --warn:       #f59e0b;
-  --danger:     #ef4444;
-  --sh-sm:      0 1px 2px rgba(0,0,0,.06);
-  --sh:         0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
-  --sh-md:      0 4px 12px rgba(0,0,0,.08);
-  --r:          12px;
-  --r-sm:       8px;
-  --r-lg:       18px;
+  --bg: #f1f3f7;
+  --surface: #ffffff;
+  --surface-2: #e8ebf2;
+  --ink: #111a2e;
+  --ink-2: #4a5671;
+  --ink-3: #8691a8;
+  --line: #d5dae5;
+  --accent: #2a3fd8;
+  --accent-ink: #ffffff;
+  --warn: #c2410c;
+  --good: #0f8a5f;
+  --c-mass: #5d6e86;
+  --c-temp: #e2552d;
+  --c-press: #12998a;
+  --c-water: #2f73e6;
+  --f-display: "Michroma", "Noto Sans KR", system-ui, sans-serif;
+  --f-body: "Noto Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 8px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg:         #0f172a;
-    --bg-2:       #1e293b;
-    --bg-3:       #273549;
-    --panel:      #1e293b;
-    --border:     #334155;
-    --text:       #f1f5f9;
-    --muted:      #94a3b8;
-    --subtle:     #64748b;
-    --accent:     #60a5fa;
-    --accent-bg:  rgba(96,165,250,.12);
-    --sh-sm:      0 1px 2px rgba(0,0,0,.4);
-    --sh:         0 1px 3px rgba(0,0,0,.5);
-    --sh-md:      0 4px 12px rgba(0,0,0,.5);
+    --bg: #0b1020; --surface: #131a30; --surface-2: #1b2440; --ink: #e8ecf8; --ink-2: #a5b0cc; --ink-3: #6f7b99;
+    --line: #263153; --accent: #7c8dff; --accent-ink: #0b1020; --warn: #fb923c; --good: #34d399;
+    --c-mass: #93a4bd; --c-temp: #ff7a4f; --c-press: #35c9b6; --c-water: #5b9bff;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg:         #0f172a;
-  --bg-2:       #1e293b;
-  --bg-3:       #273549;
-  --panel:      #1e293b;
-  --border:     #334155;
-  --text:       #f1f5f9;
-  --muted:      #94a3b8;
-  --subtle:     #64748b;
-  --accent:     #60a5fa;
-  --accent-bg:  rgba(96,165,250,.12);
-  --sh-sm:      0 1px 2px rgba(0,0,0,.4);
-  --sh:         0 1px 3px rgba(0,0,0,.5);
-  --sh-md:      0 4px 12px rgba(0,0,0,.5);
+  --bg: #0b1020; --surface: #131a30; --surface-2: #1b2440; --ink: #e8ecf8; --ink-2: #a5b0cc; --ink-3: #6f7b99;
+  --line: #263153; --accent: #7c8dff; --accent-ink: #0b1020; --warn: #fb923c; --good: #34d399;
+  --c-mass: #93a4bd; --c-temp: #ff7a4f; --c-press: #35c9b6; --c-water: #5b9bff;
   color-scheme: dark;
 }
 
+[hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Noto Sans KR", "Inter", system-ui, -apple-system, "Malgun Gothic", sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 var(--f-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 0;
 }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding-block: 32px 52px;
-}
+.app { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; display: grid; gap: 18px; }
 
-/* ── Header ── */
-.hdr {
-  text-align: center;
-  margin-bottom: 28px;
-}
-.hdr h1 {
-  font-size: clamp(1.5rem, 4vw, 2.3rem);
-  font-weight: 900;
-  letter-spacing: -.025em;
-  line-height: 1.2;
-  text-wrap: balance;
-  color: var(--text);
-}
-.hdr p {
-  color: var(--muted);
-  margin-top: 6px;
-  font-size: .9rem;
-}
+/* 헤더 */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand svg { width: 42px; height: 42px; color: var(--accent); flex: none; }
+h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.3rem, 3.6vw, 2rem); letter-spacing: .14em; line-height: 1.1; margin: 0; }
+.brand p { margin: 4px 0 0; color: var(--ink-2); font-size: .82rem; }
+.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.turnbox { font-family: var(--f-mono); font-size: .84rem; letter-spacing: .05em; color: var(--ink-2); padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.turnbox b { color: var(--ink); font-weight: 600; }
 
-/* ── Grid ── */
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  align-items: start;
-}
-@media (max-width: 660px) { .grid { grid-template-columns: 1fr; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; min-height: 38px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; font-size: .88rem; transition: background .15s, border-color .15s; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; min-height: 44px; padding-inline: 24px; font-size: .95rem; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
 
-/* ── Card ── */
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--sh);
-  overflow: hidden;
-}
-.card-head {
-  padding: 14px 18px 12px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.card-ttl {
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.card-body { padding: 16px 18px; }
-
-/* ── Tabs ── */
-.tabs {
-  display: flex; gap: 3px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: 3px;
-}
-.tab-btn {
-  flex: 1; padding: 6px 12px;
-  border: none; background: transparent;
-  border-radius: calc(var(--r-sm) - 2px);
-  cursor: pointer; font: inherit;
-  font-size: .83rem; font-weight: 600;
-  color: var(--muted);
-  transition: background .15s, color .15s;
-}
-.tab-btn.active {
-  background: var(--panel);
-  color: var(--text);
-  box-shadow: var(--sh-sm);
-}
-.tab-btn:hover:not(.active) { color: var(--text); }
-.tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-
-/* ── Preview (camera) ── */
-.preview-wrap {
-  aspect-ratio: 4 / 3;
-  background: var(--bg-3);
-  border-radius: var(--r);
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-  max-width: 100%;
-}
-#video {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
-.preview-ph {
-  text-align: center;
-  color: var(--subtle);
-  padding: 16px;
-  pointer-events: none;
-  user-select: none;
-}
-.preview-ph .ph-icon { font-size: 2.4rem; margin-bottom: 6px; }
-.preview-ph p { font-size: .85rem; }
-
-/* ── Upload zone ── */
-.upload-zone {
-  aspect-ratio: 4 / 3;
-  border: 2px dashed var(--border);
-  border-radius: var(--r);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: border-color .2s, background .2s;
-  text-align: center;
-  padding: 20px;
-  margin-bottom: 12px;
-  position: relative;
-  overflow: hidden;
-  max-width: 100%;
-}
-.upload-zone:hover, .upload-zone.dragover {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-}
-.upload-zone #img-input {
-  position: absolute; inset: 0;
-  opacity: 0; cursor: pointer;
-  width: 100%; height: 100%;
-}
-.upload-zone .uz-icon { font-size: 2rem; color: var(--subtle); }
-.upload-zone .uz-label { font-size: .88rem; font-weight: 600; color: var(--muted); }
-.upload-zone .uz-hint { font-size: .78rem; color: var(--subtle); }
-
-.file-preview-wrap {
-  aspect-ratio: 4 / 3;
-  background: var(--bg-3);
-  border-radius: var(--r);
-  overflow: hidden;
-  position: relative;
-  margin-bottom: 12px;
-  max-width: 100%;
-}
-#img-preview {
-  width: 100%; height: 100%;
-  object-fit: contain;
-  display: block;
+/* 보드 */
+.board { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.planets { display: grid; gap: 14px; min-width: 0; }
+.table { display: grid; gap: 14px; min-width: 0; }
+@media (max-width: 900px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .planets { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
 }
 
-/* ── Buttons ── */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 8px 15px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-  font: inherit; font-size: .87rem; font-weight: 600;
-  cursor: pointer; min-height: 36px;
-  transition: background .15s, border-color .15s;
-  white-space: nowrap;
-}
-.btn:hover:not(:disabled) { background: var(--bg-2); }
-.btn:active:not(:disabled) { transform: scale(.97); }
-.btn:disabled { opacity: .42; cursor: not-allowed; }
-.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
-.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 행성 패널 */
+.planet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.planet.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.p-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.p-tag { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .14em; color: var(--ink-3); display: block; }
+.planet h2 { margin: 0; font-size: 1.02rem; }
+.chip { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); white-space: nowrap; }
+.score { display: flex; align-items: baseline; justify-content: space-between; border-block: 1px solid var(--line); padding: 8px 0; }
+.score span { font-size: .78rem; letter-spacing: .08em; color: var(--ink-2); font-weight: 700; }
+.score b { font-family: var(--f-mono); font-size: 2rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gauges { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.g { display: grid; grid-template-columns: 40px minmax(0, 1fr) 36px; align-items: center; gap: 10px; font-size: .88rem; }
+.g-name { color: var(--ink-2); font-weight: 600; }
+.g-track { position: relative; height: 10px; background: var(--surface-2); border-radius: 2px; }
+.g-fill { position: absolute; top: 0; bottom: 0; background: var(--c); border-radius: 2px; }
+.g-zero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-3); }
+.g-val { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.res { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.res > div { background: var(--surface-2); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.res .ex { grid-column: 1 / -1; }
+.res dt { font-size: .72rem; letter-spacing: .08em; color: var(--ink-2); font-weight: 700; }
+.res dd { margin: 0; font-family: var(--f-mono); font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.res small { display: block; color: var(--ink-3); font-size: .74rem; }
+.pips { display: flex; gap: 5px; margin: 4px 0 2px; }
+.pip { width: 18px; height: 8px; border-radius: 2px; background: var(--line); }
+.pip.on { background: var(--accent); }
+.pip.on.over { background: var(--warn); }
+.ex.over small { color: var(--warn); font-weight: 700; }
+.p-meta { margin: 0; color: var(--ink-2); font-size: .8rem; font-family: var(--f-mono); }
 
-.btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+/* 존 */
+.zone { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.zone-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.zone h3 { margin: 0; font-size: .78rem; letter-spacing: .12em; color: var(--ink-2); }
+.zone-head small { color: var(--ink-3); font-family: var(--f-mono); font-size: .76rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
 
-/* ── Status line ── */
-.status-ln {
-  display: flex; align-items: center; gap: 6px;
-  font-size: .8rem; color: var(--muted);
-  min-height: 28px; padding-top: 6px;
-}
-.sdot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--subtle); flex-shrink: 0;
-  transition: background .3s;
-}
-.sdot.on   { background: var(--success); }
-.sdot.warn { background: var(--warn); }
-.sdot.err  { background: var(--danger); }
-.status-ln.err-line { color: var(--danger); }
+.card { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 172px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.card:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 6px 14px rgba(20, 30, 70, .12); }
+.card:disabled { opacity: .5; cursor: not-allowed; }
+.c-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.c-name { font-size: .98rem; line-height: 1.25; word-break: keep-all; }
+.c-cost { flex: none; min-width: 30px; height: 30px; padding-inline: 6px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-family: var(--f-mono); font-weight: 600; font-size: .95rem; }
+.c-cost small { font-size: .62rem; }
+.c-cost.dbl { background: var(--warn); color: #fff; }
+.fx { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .86rem; }
+.fx li { display: flex; align-items: flex-start; gap: 7px; }
+.fx .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-top: .5em; flex: none; }
+.fx .cond { color: var(--ink-2); }
+.fx b { font-family: var(--f-mono); font-weight: 600; }
+.c-text { margin: 0; color: var(--ink-2); font-size: .8rem; }
+.c-foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: .78rem; }
+.c-score { font-weight: 700; color: var(--good); }
+.c-act { color: var(--ink-3); font-weight: 600; }
+.slot { min-height: 172px; border: 1.5px dashed var(--line); border-radius: var(--r); display: grid; place-items: center; color: var(--ink-3); font-size: .82rem; }
+.empty { margin: 0; color: var(--ink-3); font-size: .88rem; padding: 18px 0; text-align: center; }
 
-/* ── Results ── */
-.res-header {
-  font-size: .75rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .08em;
-  color: var(--subtle); margin-bottom: 6px;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.live-badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: var(--bg-2); border: 1px solid var(--border);
-  border-radius: 99px; padding: 2px 8px;
-  font-size: .7rem; font-weight: 600; color: var(--muted);
-  letter-spacing: .02em;
-}
-.ldot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--success);
-  animation: lpulse 1.6s ease-in-out infinite;
-}
-@keyframes lpulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+#hint { margin: 0; color: var(--ink-2); font-size: .9rem; min-width: 0; flex: 1 1 260px; }
+#hint.over { color: var(--ink); font-weight: 700; }
 
-.empty-res {
-  text-align: center;
-  padding: 36px 16px;
-  color: var(--subtle);
-}
-.empty-res .er-icon { font-size: 2.2rem; margin-bottom: 10px; }
-.empty-res p { font-size: .88rem; line-height: 1.5; }
+.log { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; }
+.log li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .86rem; }
+.log li:last-child { border-bottom: 0; }
+.rd { font-family: var(--f-mono); color: var(--ink-3); font-size: .76rem; padding-top: .15em; }
 
-/* result rows */
-.res-list { display: flex; flex-direction: column; }
-.res-item {
-  display: grid;
-  grid-template-columns: 32px 1fr 50px;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-}
-.res-item:last-child { border-bottom: none; padding-bottom: 4px; }
-.res-item.top { padding: 14px 0 12px; }
+.sub { display: flex; justify-content: space-between; align-items: baseline; margin-top: -6px; font-size: .8rem; color: var(--ink-2); }
+.sub b { font-family: var(--f-mono); font-weight: 600; font-size: 1rem; color: var(--ink); }
+.star-body { display: flex; gap: 14px; align-items: center; }
+.star-disc { flex: none; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--s1), var(--s2) 70%); box-shadow: 0 0 0 1px var(--line), 0 0 18px color-mix(in srgb, var(--s2) 45%, transparent); }
+.star-name { font-size: 1.1rem; }
+.star-desc { margin: 2px 0 0; color: var(--ink-2); font-size: .86rem; }
+.star-desc.warn { color: var(--warn); }
+.timeline { display: flex; gap: 3px; }
+.timeline .seg { flex: 1; height: 8px; border-radius: 2px; background: var(--surface-2); }
+.timeline .seg.end { margin-right: 9px; }
+.timeline .seg.done { background: var(--ink-3); }
+.timeline .seg.cur { background: var(--accent); }
+.judge { display: grid; gap: 0; }
+.j-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px 52px 96px; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.j-row.j-head { border-top: 0; padding: 0 0 4px; font-size: .72rem; color: var(--ink-3); }
+.j-name b { font-size: .88rem; display: block; }
+.j-name small { color: var(--ink-3); font-size: .74rem; line-height: 1.3; display: block; }
+.j-v { text-align: right; font-family: var(--f-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.j-head .j-v { font-family: var(--f-body); font-weight: 600; }
+.j-lead { justify-self: end; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.j-lead.me { background: var(--accent); color: var(--accent-ink); }
+.j-lead.opp { background: var(--ink); color: var(--bg); }
+@media (max-width: 480px) { .j-row { grid-template-columns: minmax(0, 1fr) 40px 40px 84px; } }
+.vtabs { display: flex; gap: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; }
+.vtab { border: 0; background: transparent; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: .86rem; color: var(--ink-2); min-height: 32px; }
+.vtab.active { background: var(--accent); color: var(--accent-ink); }
+.c-only { align-self: flex-start; font-size: .68rem; font-weight: 700; letter-spacing: .04em; padding: 1px 8px; border-radius: 99px; background: var(--ink); color: var(--bg); }
+.card.static { cursor: default; }
+.card.static:hover { transform: none; border-color: var(--line); box-shadow: none; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.fbtn { border: 1px solid var(--line); background: var(--surface); padding: 5px 14px; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: .82rem; color: var(--ink-2); min-height: 32px; }
+.fbtn[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+.rules summary { cursor: pointer; font-weight: 700; font-size: .88rem; }
+.rules ul { margin: 10px 0 0; padding-left: 1.2em; display: grid; gap: 5px; color: var(--ink-2); font-size: .86rem; }
+.rules code { font-family: var(--f-mono); font-size: .82em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 
-.swatch {
-  width: 32px; height: 32px;
-  border-radius: 7px;
-  flex-shrink: 0;
-  box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.1);
-}
-.res-item.top .swatch { width: 38px; height: 38px; border-radius: 9px; }
-
-.res-info { min-width: 0; }
-.res-name {
-  font-size: .93rem; font-weight: 700;
-  display: flex; align-items: center; gap: 6px;
-  line-height: 1.2; margin-bottom: 4px;
-}
-.res-item.top .res-name { font-size: 1.06rem; }
-.rank-tag {
-  font-size: .67rem; font-weight: 700; letter-spacing: .04em;
-  padding: 2px 6px; border-radius: 4px;
-  background: var(--bg-3); color: var(--muted);
-  flex-shrink: 0;
-}
-.res-item.top .rank-tag { background: var(--accent-bg); color: var(--accent); }
-.bar-track {
-  height: 5px; border-radius: 3px;
-  background: var(--bg-3); overflow: hidden;
-}
-.bar-fill {
-  height: 100%; border-radius: 3px;
-  transition: width .35s ease;
-  min-width: 2px;
-}
-.res-pct {
-  font-size: .92rem; font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.res-item.top .res-pct { color: var(--accent); font-size: 1.05rem; }
-
-/* ── Settings ── */
-.settings-sec { margin-top: 18px; }
-.set-toggle {
-  display: flex; align-items: center; gap: 8px;
-  cursor: pointer; color: var(--muted);
-  font: inherit; font-size: .87rem; font-weight: 600;
-  padding: 8px 0; border: none; background: none;
-  transition: color .15s;
-}
-.set-toggle:hover { color: var(--text); }
-.set-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.set-arrow { transition: transform .2s; }
-.set-toggle[aria-expanded="true"] .set-arrow { transform: rotate(180deg); }
-
-.set-panel {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  padding: 16px 18px;
-  display: grid; gap: 12px;
-}
-.set-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-}
-.set-lbl {
-  font-size: .83rem; font-weight: 600;
-  color: var(--muted); flex-shrink: 0;
-  min-width: 76px;
-}
-select {
-  font: inherit; font-size: .84rem;
-  padding: 6px 10px; border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--panel); color: var(--text);
-  min-height: 34px; min-width: 0; flex: 1;
-}
-select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-input[type="range"] {
-  accent-color: var(--accent);
-  width: 120px; cursor: pointer;
-}
-.thr-val { font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-#model-file-input { display: none; }
-.model-st { font-size: .82rem; color: var(--muted); }
-.model-st.ok  { color: var(--success); }
-.model-st.err { color: var(--danger); }
-.model-st.warn { color: var(--warn); }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+@keyframes flash { 0% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 100% { background: transparent; } }
+.flash { animation: flash .9s ease-out; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
+</head>
+<body>
 
-<div class="page">
-  <!-- Header -->
-  <header class="hdr">
-    <h1>색상 AI 비전 인식 테스트</h1>
-    <p>Teachable Machine 모델로 웹캠 또는 이미지 파일의 색상을 인식합니다.</p>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="20" cy="20" r="8" fill="currentColor" stroke="none"/>
+        <ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-24 20 20)"/>
+        <circle cx="33.5" cy="13.5" r="2.2" fill="currentColor" stroke="none"/>
+      </svg>
+      <div>
+        <h1>EXOPLANET</h1>
+        <p>카드 기반 · 턴제 · 자원/수치 관리</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="vtabs" role="tablist" aria-label="화면 전환">
+        <button class="vtab active" type="button" role="tab" data-v="game" aria-selected="true">게임</button>
+        <button class="vtab" type="button" role="tab" data-v="codex" aria-selected="false">카드 도감</button>
+      </div>
+      <div class="turnbox" id="turnbox" aria-live="polite"></div>
+      <button class="btn" id="btn-new" type="button">새 게임</button>
+    </div>
   </header>
 
-  <div class="grid">
-    <!-- ── Input panel ── -->
-    <div class="card">
-      <div class="card-head">
-        <span class="card-ttl">입력</span>
-        <div class="tabs" role="tablist">
-          <button class="tab-btn active" data-tab="camera" type="button" role="tab" aria-selected="true">📷 웹캠</button>
-          <button class="tab-btn" data-tab="file"   type="button" role="tab" aria-selected="false">🖼️ 파일</button>
-        </div>
-      </div>
+  <div class="board" id="view-game">
+    <aside class="planets" id="planets" aria-label="행성 상태"></aside>
 
-      <div class="card-body">
-        <!-- Camera tab -->
-        <div id="tab-camera" role="tabpanel">
-          <div class="preview-wrap">
-            <div class="preview-ph" id="cam-ph">
-              <div class="ph-icon">📷</div>
-              <p>웹캠 시작을 눌러주세요</p>
-            </div>
-            <video id="video" autoplay muted playsinline hidden aria-label="웹캠 영상"></video>
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" id="cam-start" type="button">📷 웹캠 시작</button>
-            <button class="btn" id="cam-stop" type="button" disabled>⏹ 정지</button>
-          </div>
-          <div class="status-ln" id="cam-status-ln">
-            <span class="sdot" id="cam-dot"></span>
-            <span id="cam-status-tx">웹캠 시작을 눌러주세요.</span>
-          </div>
-        </div>
-
-        <!-- File tab -->
-        <div id="tab-file" hidden role="tabpanel">
-          <div class="upload-zone" id="upload-zone">
-            <input type="file" id="img-input" accept="image/*" aria-label="이미지 파일 선택">
-            <div class="uz-icon">📂</div>
-            <div class="uz-label">클릭하거나 파일을 드래그하세요</div>
-            <div class="uz-hint">JPG · PNG · GIF · WebP 지원</div>
-          </div>
-          <div class="file-preview-wrap" id="file-prev-wrap" hidden>
-            <img id="img-preview" src="" alt="업로드된 이미지">
-          </div>
-          <div class="btn-row">
-            <button class="btn primary" id="analyze-btn" type="button" disabled>🔍 색상 분석</button>
-            <button class="btn" id="clear-btn" type="button" hidden>✕ 초기화</button>
-          </div>
-          <div class="status-ln" id="file-status-ln">
-            <span class="sdot" id="file-dot"></span>
-            <span id="file-status-tx">이미지를 업로드해주세요.</span>
-          </div>
-        </div>
+    <section class="table">
+      <div class="zone" id="star"></div>
+      <div class="zone">
+        <div class="zone-head"><h3>제시 카드</h3><small id="offer-meta"></small></div>
+        <div class="cards" id="offers"></div>
       </div>
-    </div>
-
-    <!-- ── Results panel ── -->
-    <div class="card">
-      <div class="card-head">
-        <span class="card-ttl">인식 결과</span>
-        <div class="live-badge" id="live-badge" hidden>
-          <div class="ldot"></div>
-          <span>실시간</span>
-        </div>
+      <div class="zone">
+        <div class="zone-head"><h3>손패</h3><small id="hand-meta"></small></div>
+        <div class="cards" id="hand"></div>
       </div>
-      <div class="card-body">
-        <div class="res-header">
-          <span>TOP 3 색상</span>
-        </div>
-        <div id="results" role="status" aria-live="polite">
-          <div class="empty-res">
-            <div class="er-icon">🎨</div>
-            <p>모델을 연결하고 이미지를 입력하면<br>색상 인식 결과가 표시됩니다.</p>
-          </div>
-        </div>
+      <div class="actions">
+        <p id="hint" role="status" aria-live="polite"></p>
+        <button class="btn primary" id="btn-end" type="button">턴 종료</button>
       </div>
-    </div>
+      <div class="zone">
+        <div class="zone-head"><h3>기록</h3></div>
+        <ol class="log" id="log"></ol>
+      </div>
+      <details class="zone rules">
+        <summary>규칙 요약</summary>
+        <ul>
+          <li>턴 시작: 펄스 +10(+펄스 생산), 이그지션 0으로 초기화, 카드 5장 제시.</li>
+          <li>제시 카드는 펄스 1을 내고 손패로 가져옵니다. 가져가지 않은 카드는 턴 종료 시 버려집니다. 손패 최대 15장.</li>
+          <li>카드를 사용하면 소모값만큼 펄스가 차감됩니다. 이그지션이 4를 넘으면 소모값이 2배입니다.</li>
+          <li>변동치는 질량·온도·기압·물을 0 기준으로 올리거나 내립니다. 카드의 다양성값은 다양성 지수에 영구히 쌓입니다.</li>
+          <li>5라운드마다 항성이 바뀌며(직전 항성과 다른 항성), 그때 세 분야를 판정해 이긴 쪽이 승점 1점을 얻습니다. 비기면 승점이 없습니다.</li>
+          <li>거주가능성: 네 수치 절댓값 합이 가장 작은 쪽. 다양성: 다양성 지수가 높은 쪽(승점을 얻으면 지수가 절반). 극단성: 한 수치의 절댓값이 가장 큰 쪽.</li>
+          <li>최초 항성이 1번째이고, 4번째 항성이 되는 16라운드 시작 시점에 마지막 판정을 하고 게임이 끝납니다(실제 플레이는 15라운드). 승점이 많은 쪽이 승리, 같으면 무승부입니다.</li>
+          <li>항성: G형 특이사항 없음 · O형 양수 온도 변동 ×2, 온도 +5 · M형 음수 온도 변동 ×2, 온도 −5 · 중성자별 펄스 수급 ×1.5 · 블랙홀 전용 카드 2장이 제시 때마다 보장(전용 카드는 덱에 섞이지 않고 손패에 있으면 항성이 바뀌어도 사용 가능).</li>
+          <li>펜로즈 과정의 이그지션 최대치 감소는 영구 적용이며, 카드 소모값 2배 기준이 그만큼 낮아집니다.</li>
+          <li>구현 가정: 카드 1장 사용마다 이그지션 +1(<code>CONFIG.EXERTION_PER_PLAY</code>). 조건(if)은 카드 사용 직후, 효과 적용 전 수치 기준입니다.</li>
+          <li>CPU는 세 분야 중 하나를 목표로 삼고(거주가능성은 시작 시점 제외), 목표에서 4~5 이상 앞서면 다른 분야로 바꿉니다. 카드는 목표에 도움이 되는 정도에 비례한 확률로 확보·사용합니다.</li>
+          <li>판정 시점의 수치에는 직전 항성의 보정이 반영됩니다. 중성자별 ×1.5와 다양성 절반은 소수점을 <code>CONFIG</code>의 함수로 처리합니다.</li>
+        </ul>
+      </details>
+    </section>
   </div>
 
-  <!-- ── Settings ── -->
-  <div class="settings-sec">
-    <button class="set-toggle" id="set-toggle" type="button" aria-expanded="false" aria-controls="set-panel">
-      ⚙️ 모델 · 카메라 설정
-      <span class="set-arrow" aria-hidden="true">▾</span>
-    </button>
-    <div class="set-panel" id="set-panel" hidden>
-      <p id="model-status" class="model-st">모델 파일을 선택하거나, GitHub model 폴더를 구성해주세요.</p>
-      <div class="set-row">
-        <span class="set-lbl">모델 파일</span>
-        <button class="btn" id="model-btn" type="button">🧠 모델 파일 연결</button>
-        <input type="file" id="model-file-input" accept=".json,.bin" multiple>
-      </div>
-      <div class="set-row">
-        <span class="set-lbl">카메라</span>
-        <select id="cam-select" disabled aria-label="카메라 선택"></select>
-      </div>
-      <div class="set-row">
-        <span class="set-lbl">확신 기준</span>
-        <input type="range" id="threshold" min="30" max="95" step="5" value="60" aria-label="확신 기준">
-        <strong class="thr-val" id="thr-val" aria-live="polite">60%</strong>
-      </div>
+  <section id="view-codex" hidden aria-label="카드 도감">
+    <div class="zone">
+      <div class="zone-head"><h3>카드 도감</h3><small id="codex-meta"></small></div>
+      <div class="filters" id="codex-filters" role="group" aria-label="카드 분류"></div>
+      <div class="cards" id="codex-cards"></div>
     </div>
-  </div>
-
-  <noscript><p style="text-align:center;color:#ef4444;margin-top:2rem">JavaScript를 활성화해주세요.</p></noscript>
+  </section>
+  <noscript><p>이 페이지를 사용하려면 JavaScript를 켜주세요.</p></noscript>
 </div>
 
 <script>
 (() => {
   "use strict";
 
-  // ── Color definitions ──
-  const COLORS = {
-    Red:    { hex: '#ef4444', label: '빨강', en: 'red' },
-    Orange: { hex: '#f97316', label: '주황', en: 'orange' },
-    Yellow: { hex: '#eab308', label: '노랑', en: 'yellow' },
-    Green:  { hex: '#22c55e', label: '초록', en: 'green' },
-    Blue:   { hex: '#3b82f6', label: '파랑', en: 'blue' },
-    Purple: { hex: '#a855f7', label: '보라', en: 'purple' },
-    Black:  { hex: '#1f2937', label: '검정', en: 'black' },
-    White:  { hex: '#f8fafc', label: '흰색', en: 'white' },
-    Grey:   { hex: '#9ca3af', label: '회색', en: 'grey' },
+  /* =====================================================================
+     ✏️ 수정 영역 1: 규칙 설정
+     ===================================================================== */
+  const CONFIG = {
+    OFFER_COUNT: 5,        // 턴당 제시 카드 수
+    DRAFT_COST: 1,         // 제시 카드를 손패로 가져오는 펄스 비용
+    HAND_MAX: 15,          // 손패 최대치
+    BASE_INCOME: 10,       // 턴당 기본 펄스 수입 (+ gain)
+    EXERTION_MAX: 4,       // 이 값을 "넘으면" 카드 비용 배수 적용
+    EXERTION_PER_PLAY: 1,  // 카드 1장 사용 시 이그지션 증가량 (카드에 exert 값이 있으면 그 값)
+    OVEREXERT_MULT: 2,     // 이그지션 초과 시 비용 배수
+    GAUGE_RANGE: 10,       // 게이지 표시 범위(±). 실제 수치는 제한 없음
+    STAR_INTERVAL: 5,        // 항성 교체 주기(라운드). 최초 항성이 1번째, 이후 6·11·16라운드 시작 시점에 판정
+    STAR_CHANGES_TO_END: 4,  // 4번째 항성이 되는 시점(16라운드)에 마지막 판정 후 게임 종료
+    DIVERSITY_HALVE: Math.floor, // 다양성 승점 획득 시 다양성 지수를 절반으로 줄이는 방식(홀수 처리)
+    PULSE_ROUND: Math.round,     // 중성자별 ×1.5 계산 후 소수 처리
+    BLACKHOLE_GUARANTEE: 2,  // 블랙홀 전용 카드 보장 장수 (미구현, 자리표시)
+    LOG_MAX: 120
   };
 
-  // ── State ──
-  let model = null, modelLoading = false, modelTask = 0, autoAttempted = false;
-  let stream = null, camMode = 'idle'; // 'idle' | 'camera'
-  let inputEpoch = 0, camTimer = null, inference = null;
-  let smoothed = [], labels = [], modelKind = 'image';
-  let lastVideoTime = -1, lastVideoAdv = 0, frameState = 'waiting';
-  let inputMode = 'camera'; // 'camera' | 'file'
-  let uploadedImg = null;
-  const libraryPromises = {};
+  /* =====================================================================
+     ✏️ 수정 영역 2: 카드 데이터
+     effects 항목: { stat, delta, chance?, if?, target? }
+       stat   : mass | temp | pressure | water | pulse | gain | exertion | exertMax(이그지션 최대치) | diversity | vp
+       set    : 값으로 설정 (delta 대신 사용). 예: { stat: "mass", set: 0 } → 질량 0으로 초기화
+       chance : 0~1 확률 (생략 시 100%)
+       if     : { stat, op, value, who? }  op: >= <= > < ==   who: 'self'(기본) | 'opponent'
+       target : 'self'(기본) | 'opponent'
+     그 외: cost(소모값), diversity(다양성값. 사용 시 다양성 지수에 영구 누적), copies(덱 내 장수),
+           exert(이그지션 증가량), text(설명), only("B" 등 항성 키: 해당 항성 전용 카드)
 
-  // Tiny canvases for inference
-  const probeCanvas = document.createElement('canvas');
-  probeCanvas.width = probeCanvas.height = 32;
-  const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+     예) 조건 효과:
+       { stat:'water', delta:2, if:{ stat:'temp', op:'>=', value:3 } }
+     ===================================================================== */
+  const CARD_DEFS = [
+    {
+      id: "asteroid-impact", name: "소행성 충돌", cost: 2, copies: 6,
+      effects: [
+        { stat: "mass", delta: 1 },
+        { stat: "temp", delta: 1 },
+        { stat: "temp", delta: 1, chance: 0.5 }
+      ]
+    },
+    {
+      id: "big-asteroid-impact", name: "대형 소행성 충돌", cost: 4, copies: 6,
+      effects: [
+        { stat: "mass", delta: 2 },
+        { stat: "temp", delta: 2 },
+        { stat: "temp", delta: 2, chance: 0.5 }
+      ]
+    },
+    {
+      id: "comet", name: "혜성", cost: 5, copies: 6,
+      effects: [
+        { stat: "mass", delta: 1 },
+        { stat: "temp", delta: 2 },
+        { stat: "water", delta: 1 },
+        { stat: "water", delta: 1, chance: 0.5 }
+      ]
+    },
+    {
+      id: "moon-capture", name: "위성 포획", cost: 5, copies: 6, diversity: 2,
+      effects: [
+        { stat: "pressure", delta: -2 },
+        { stat: "gain", delta: 1 }
+      ]
+    },
+    {
+      id: "nebula", name: "성운", cost: 4, copies: 6,
+      effects: [
+        { stat: "pressure", delta: 2 },
+        { stat: "mass", delta: 3 }
+      ]
+    },
+    {
+      id: "greenhouse-effect", name: "온실 효과", cost: 2, copies: 6,
+      effects: [
+        { stat: "pressure", delta: 2 },
+        { stat: "temp", delta: 1 }
+      ]
+    },
 
-  const inCtx = (() => { const c = document.createElement('canvas'); c.width = c.height = 400; return c; })();
-  const inCtx2d = inCtx.getContext('2d');
+    // 가치 = 변동치 합(마이너스는 감점) + 펄스 생산 ×3 + 다양성 ×2 (VALUE_W 참고). 일반 카드는 소모값 ±1 이내.
+    {
+      id: "volcanism", name: "화산 활동", cost: 3, copies: 6,            // 가치 3
+      effects: [
+        { stat: "temp", delta: 2 },
+        { stat: "pressure", delta: 1 }
+      ]
+    },
+    {
+      id: "condensation", name: "응결", cost: 2, copies: 6,              // 가치 1
+      effects: [
+        { stat: "water", delta: 2 },
+        { stat: "temp", delta: -1 }
+      ]
+    },
+    {
+      id: "glacial-melt", name: "빙하 융해", cost: 3, copies: 6,         // 가치 1 + 3×0.6(조건) ≈ 2.8
+      effects: [
+        { stat: "water", delta: 1 },
+        { stat: "water", delta: 3, if: { stat: "temp", op: ">=", value: 2 } }
+      ]
+    },
+    {
+      id: "core-differentiation", name: "핵 분화", cost: 4, copies: 6, diversity: 1, // 가치 1+1+2 = 4
+      effects: [
+        { stat: "mass", delta: 1 },
+        { stat: "temp", delta: 1 }
+      ]
+    },
+    {
+      id: "seed-of-life", name: "생명의 씨앗", cost: 5, copies: 6, diversity: 2,     // 가치 4+1 = 5
+      effects: [
+        { stat: "water", delta: 1 }
+      ]
+    },
+    {
+      id: "geothermal-energy", name: "지열 에너지", cost: 3, copies: 6,  // 가치 3
+      effects: [
+        { stat: "gain", delta: 1 }
+      ]
+    },
+    {
+      id: "atmospheric-escape", name: "대기 유출", cost: 1, copies: 6,   // 가치 −2+3 = 1
+      effects: [
+        { stat: "pressure", delta: -2 },
+        { stat: "pulse", delta: 3 }
+      ]
+    },
+    {
+      id: "supernova-debris", name: "초신성 잔해", cost: 3, copies: 6,   // 가치 1+1.5 = 2.5
+      effects: [
+        { stat: "temp", delta: 1 },
+        { stat: "mass", delta: 3, chance: 0.5 }
+      ]
+    },
+    {
+      id: "solar-storm", name: "태양 폭풍", cost: 3, copies: 6,          // 가치 1+2(상대 펄스 감소) = 3
+      effects: [
+        { stat: "temp", delta: 1 },
+        { stat: "pulse", delta: -2, target: "opponent" }
+      ]
+    },
 
-  const $ = id => document.getElementById(id);
-
-  // ── Utilities ──
-  function moveOf(className) {
-    const k = String(className).trim().toLowerCase();
-    for (const [key, info] of Object.entries(COLORS)) {
-      if (info.en === k || key.toLowerCase() === k) return key;
+    // ---- 블랙홀 전용 (only: "B"). 일반 덱에는 섞이지 않고, 블랙홀 기간의 제시 때마다 2장이 보장됩니다.
+    {
+      id: "gravitational-singularity", name: "중력 특이점", cost: 2, only: "B",
+      effects: [
+        { stat: "mass", set: 0 },
+        { stat: "pressure", set: 0 }
+      ]
+    },
+    {
+      id: "penrose-process", name: "펜로즈 과정", cost: 5, only: "B",
+      effects: [
+        { stat: "gain", delta: 5 },
+        { stat: "exertMax", delta: -1 }
+      ]
+    },
+    {
+      id: "hawking-radiation", name: "호킹 복사", cost: 0, only: "B",
+      effects: [
+        { stat: "temp", delta: 2 },
+        { stat: "temp", delta: 2, chance: 0.25 }
+      ]
+    },
+    {
+      id: "event-horizon", name: "사건의 지평선", cost: 4, only: "B",    // 가치 5−2 = 3
+      effects: [
+        { stat: "mass", delta: 5 },
+        { stat: "exertion", delta: 2 }
+      ]
+    },
+    {
+      id: "accretion-disk", name: "강착 원반", cost: 3, only: "B",       // 가치 4−2+0.75 ≈ 2.8
+      effects: [
+        { stat: "temp", delta: 4 },
+        { stat: "water", delta: -2 },
+        { stat: "gain", delta: 1, chance: 0.25 }
+      ]
     }
-    return null;
+  ];
+
+  // 카드 가치 계산용 가중치 (도감에 "가치 ≈"로 표시, 균형 점검용). 계산할 수 없는 특수 효과는 "특수"로 표시됩니다.
+  const VALUE_W = { mass: 1, temp: 1, pressure: 1, water: 1, gain: 3, diversity: 2, pulse: 1, exertion: -1 };
+  const VALUE_COND = 0.6; // 조건(if) 효과는 이 비율만 가치로 인정
+  function cardValue(c) {
+    let v = (c.diversity ?? c.score ?? 0) * VALUE_W.diversity;
+    for (const e of c.effects || []) {
+      if (e.set !== undefined || VALUE_W[e.stat] === undefined) return null;
+      let x = e.delta * VALUE_W[e.stat] * (e.chance ?? 1) * (e.if ? VALUE_COND : 1);
+      if (e.target === "opponent") x = -x;
+      v += x;
+    }
+    return v;
   }
 
-  // ── Render top-3 results ──
-  function renderResults(rawPreds, smoothedArr) {
-    const container = $('results');
-    const liveBadge = $('live-badge');
-    liveBadge.hidden = !(inputMode === 'camera' && camMode === 'camera' && model);
-
-    if (!rawPreds || !rawPreds.length) {
-      container.innerHTML = `
-        <div class="empty-res">
-          <div class="er-icon">🎨</div>
-          <p>모델을 연결하고 이미지를 입력하면<br>색상 인식 결과가 표시됩니다.</p>
-        </div>`;
-      return;
-    }
-
-    const preds = rawPreds.map((p, i) => ({
-      className: p.className,
-      probability: smoothedArr ? (smoothedArr[i] ?? p.probability) : p.probability,
-    })).sort((a, b) => b.probability - a.probability).slice(0, 3);
-
-    const items = preds.map((p, rank) => {
-      const key = moveOf(p.className);
-      const info = key ? COLORS[key] : null;
-      const pct = Math.round(Math.max(0, Math.min(1, p.probability)) * 100);
-      const hex = info ? info.hex : '#888888';
-      const label = info ? info.label : p.className;
-      const rankLabels = ['1위', '2위', '3위'];
-      const barColor = (key === 'White') ? '#cbd5e1' : hex;
-
-      return `<div class="res-item${rank === 0 ? ' top' : ''}">
-        <div class="swatch" style="background:${hex}" aria-hidden="true"></div>
-        <div class="res-info">
-          <div class="res-name">
-            ${label}
-            <span class="rank-tag">${rankLabels[rank]}</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width:${pct}%;background:${barColor}"></div>
-          </div>
-        </div>
-        <div class="res-pct">${pct}%</div>
-      </div>`;
-    }).join('');
-
-    container.innerHTML = `<div class="res-list">${items}</div>`;
-  }
-
-  // ── Library loading ──
-  const LIBS = {
-    image: ['tmImage', '@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js'],
-    pose:  ['tmPose',  '@teachablemachine/pose@0.8.6/dist/teachablemachine-pose.min.js'],
+  /* =====================================================================
+     ✏️ 수정 영역 3: 항성 · 승점 판정
+     용어: 카드로 쌓는 점수 = "다양성 지수"(diversity), 게임 승패를 가르는 점수 = "승점"(vp)
+     ===================================================================== */
+  const STARS = {
+    G: { name: "G형", desc: "특이사항 없음.", c1: "#fff2a8", c2: "#f5b81c" },
+    O: { name: "O형", desc: "양수 온도 변동치 2배. 항성이 있는 동안 온도 +5 보정.", tempPosMult: 2, offset: { temp: 5 }, c1: "#d9ebff", c2: "#4f8dff" },
+    M: { name: "M형", desc: "음수 온도 변동치 2배. 항성이 있는 동안 온도 −5 보정.", tempNegMult: 2, offset: { temp: -5 }, c1: "#ffb199", c2: "#c6381f" },
+    N: { name: "중성자별", desc: "펄스 수급 ×1.5 (기본 수입, 펄스 생산, 카드로 얻는 펄스 모두).", pulseMult: 1.5, c1: "#f1ebff", c2: "#9b86ff" },
+    B: { name: "블랙홀", desc: "블랙홀 전용 카드가 추가되고, 제시할 때마다 2장이 보장됩니다.", blackhole: true, c1: "#3a3f55", c2: "#05070f" }
   };
 
-  function loadScript(url) {
-    return new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = url; s.async = true;
-      const t = setTimeout(() => { s.remove(); rej(new Error('스크립트 로드 시간 초과')); }, 14000);
-      s.onload = () => { clearTimeout(t); res(); };
-      s.onerror = () => { clearTimeout(t); s.remove(); rej(new Error('스크립트 로드 실패')); };
-      document.head.append(s);
-    });
+  // 판정 분야. better: "low" = 낮을수록 우세, "high" = 높을수록 우세. 동률이면 승점 없음.
+  const CATEGORIES = [
+    { id: "habit", name: "거주가능성", aiSkipAtStart: true, desc: "네 수치의 절댓값 합이 작을수록", better: "low",
+      measure: (p) => VAR_KEYS.reduce((s, k) => s + Math.abs(effVal(p, k)), 0) },
+    { id: "diversity", name: "다양성", desc: "다양성 지수가 높을수록 (승점을 얻으면 지수 절반)", better: "high",
+      measure: (p) => p.diversity,
+      onWin: (p) => { const from = p.diversity; p.diversity = CONFIG.DIVERSITY_HALVE(from / 2); return `다양성 지수 ${from} → ${p.diversity}`; } },
+    { id: "extreme", name: "극단성", desc: "한 수치의 절댓값 최댓값이 클수록", better: "high",
+      measure: (p) => Math.max(...VAR_KEYS.map((k) => Math.abs(effVal(p, k)))) }
+  ];
+
+  // 블랙홀 전용 카드(only: "B")에서 n장을 뽑습니다. 가능하면 서로 다른 카드로 뽑습니다.
+  function blackholeCards(n) {
+    const pool = CARD_DEFS.filter((c) => c.only === "B");
+    if (!pool.length) return [];
+    const out = []; let bag = [];
+    while (out.length < n) { if (!bag.length) bag = shuffle([...pool]); out.push(bag.pop()); }
+    return out;
   }
 
-  async function ensureLibraries(kind) {
-    const [g] = LIBS[kind];
-    if (window.tf && window[g]) return;
-    if (!libraryPromises[kind]) libraryPromises[kind] = (async () => {
-      for (const [name, file] of [['tf', '@tensorflow/tfjs@1.3.1/dist/tf.min.js'], LIBS[kind]]) {
-        if (window[name]) continue;
-        try { await loadScript('https://cdn.jsdelivr.net/npm/' + file); }
-        catch { await loadScript('https://unpkg.com/' + file); }
-        if (!window[name]) throw new Error('AI 라이브러리 초기화 실패');
-      }
-    })();
-    try { await libraryPromises[kind]; }
-    catch { libraryPromises[kind] = null; throw new Error('AI 실행 도구를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.'); }
+  /* =====================================================================
+     ✏️ 수정 영역 4: CPU 상대 (목표 기반 탐욕 + 가중치 확률)
+     1) 세 분야(거주가능성·다양성·극단성) 중 하나를 목표로 삼습니다. 거주가능성은 시작 시점(양쪽 수치가 모두 0)에는 제외합니다.
+     2) 목표 분야에서 leadSwitch(4~5) 이상 앞서면 다른 분야로 목표를 바꿉니다.
+     3) 카드 가치 = 목표 분야 우세 폭의 기대 변화 + 다른 분야 변화 × sideWeight + 경제(펄스 생산 등)
+        행동(확보·사용·종료)은 exp(가치 / temperature)에 비례하는 확률로 고릅니다.
+     ===================================================================== */
+  const AI = {
+    leadSwitch: [4, 5],  // 목표 분야에서 이만큼 앞서면 다른 목표로 전환 (이 범위의 무작위 값을 기준으로 사용)
+    behindBonus: 1,      // 목표를 새로 고를 때, 뒤지거나 비기는 분야에 더하는 가중치
+    giveUp: 8,           // 목표 분야에서 이 폭 이상 뒤지면 목표를 포기하고 다시 고름
+    hopelessWeight: 0.3, // giveUp 이상 뒤진 분야를 새 목표로 고를 가중치(낮게)
+    temperature: 1.0,    // 낮을수록 가치 높은 행동을 거의 확정적으로 고르고, 높을수록 무작위에 가까워짐
+    draftMax: 4,         // 턴당 최대 확보 장수
+    keepPulse: 4,        // 확보한 뒤에도 남겨 둘 최소 펄스 (사용할 몫)
+    handPenalty: 0.15,   // 손패가 많을수록 확보 가치 감점(장당)
+    maxPlays: 6,         // 턴당 최대 사용 장수
+    playBias: 0.6,       // 사용 가치에 더하는 기본 가산(소극적 플레이 방지)
+    endValue: 0,         // "그만하기" 행동의 가치 (확보·사용을 멈출 확률에 영향)
+    costWeight: 0.25,    // 소모값 1당 감점
+    sideWeight: 0.3,     // 목표가 아닌 분야의 우세 폭 변화 반영 비율
+    gainValue: 1.2,      // 펄스 생산 +1의 가치 (남은 라운드 비율만큼 반영)
+    pulseValue: 0.3,     // 펄스 1의 가치(내 펄스 증가 / 상대 펄스 감소)
+    exertMaxValue: 1.5,  // 이그지션 최대치 1의 가치
+    samples: 16,         // 확률 효과가 있는 카드의 시뮬레이션 횟수
+    delay: 550,          // 행동 사이 간격(ms)
+    showGoal: true,      // 상대 패널에 현재 목표 표시
+    logGoal: true        // 목표가 바뀔 때 기록에 남김
+  };
+
+  /* ===================================================================== */
+
+  const STATS = {
+    mass: { label: "질량", color: "--c-mass" },
+    temp: { label: "온도", color: "--c-temp" },
+    pressure: { label: "기압", color: "--c-press" },
+    water: { label: "물", color: "--c-water" }
+  };
+  const OTHERS = {
+    pulse: { label: "펄스", color: "--accent" },
+    gain: { label: "펄스 생산", color: "--accent" },
+    exertion: { label: "이그지션", color: "--warn" },
+    exertMax: { label: "이그지션 최대치", color: "--warn" },
+    diversity: { label: "다양성 지수", color: "--good" },
+    vp: { label: "승점", color: "--good" }
+  };
+  const VAR_KEYS = Object.keys(STATS);
+  const SNAP_KEYS = [...VAR_KEYS, "diversity", "vp", "pulse", "gain", "exertion", "exertMax"];
+  const OPS = { ">=": "≥", "<=": "≤", ">": ">", "<": "<", "==": "=" };
+
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+  // 효과의 변동 부분 문자열 (delta 또는 set)
+  const deltaPart = (e, html) => {
+    if (e.set !== undefined) return (html ? `<b>${e.set}</b>` : e.set) + (e.set === 0 ? "으로 초기화" : "(으)로 설정");
+    return html ? `<b>${fmt(e.delta)}</b>` : fmt(e.delta);
+  };
+  const labelOf = (k) => (STATS[k] || OTHERS[k] || { label: k }).label;
+  const colorOf = (k) => (STATS[k] || OTHERS[k] || { color: "--ink-3" }).color;
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  let G = null;
+  let lastVals = {};
+  let gidCounter = 0;
+
+  function mkPlayer(id, name, tag, isAI) {
+    return { id, name, tag, isAI, mass: 0, temp: 0, pressure: 0, water: 0, diversity: 0, vp: 0, pulse: 0, gain: 0, exertion: 0, exertMax: CONFIG.EXERTION_MAX, hand: [], offers: [] };
   }
 
-  function kindOf(meta) {
-    const t = JSON.stringify(meta || {}).toLowerCase();
-    return (t.includes('teachablemachine/pose') || meta?.modelSettings?.posenet) ? 'pose' : 'image';
-  }
-
-  async function readMeta(src) {
-    try {
-      if (typeof src === 'string') { const r = await fetch(src, { cache: 'no-store' }); return r.ok ? await r.json() : null; }
-      return JSON.parse(await src.text());
-    } catch { return null; }
-  }
-
-  function setModelStatus(text, state = '') {
-    const el = $('model-status');
-    el.textContent = text;
-    el.className = 'model-st' + (state ? ' ' + state : '');
-  }
-
-  // ── Model connection ──
-  async function connectModel(files) {
-    const task = ++modelTask; modelLoading = true; autoAttempted = true;
-    const prev = model; model = null; labels = []; smoothed = [];
-    setModelStatus('모델 연결 중…');
-    let candidate = null;
-    try {
-      if (inference) await inference.catch(() => {});
-      prev?.model?.dispose?.();
-      if (task !== modelTask) return;
-
-      if (!files && location.protocol === 'file:')
-        throw new Error("'모델 파일 연결'을 눌러 model.json, metadata.json, weights.bin 파일을 함께 선택해주세요.");
-
-      let kind = 'image';
-      if (files) {
-        const topology  = files.find(f => f.name === 'model.json');
-        const metadata  = files.find(f => f.name === 'metadata.json');
-        const weights   = files.filter(f => f.name.endsWith('.bin'));
-        if (!topology || !metadata || weights.length !== 1)
-          throw new Error('model.json, metadata.json, 가중치(.bin) 파일 1개를 한 번에 선택해주세요.');
-        kind = kindOf(await readMeta(metadata));
-        await ensureLibraries(kind);
-        if (task !== modelTask) return;
-        const lib = kind === 'pose' ? window.tmPose : window.tmImage;
-        candidate = await lib.loadFromFiles(topology, weights[0], metadata);
-      } else {
-        for (const base of ['./model/', './']) {
-          const meta = await readMeta(base + 'metadata.json');
-          if (meta) { kind = kindOf(meta); break; }
-        }
-        await ensureLibraries(kind);
-        if (task !== modelTask) return;
-        const lib = kind === 'pose' ? window.tmPose : window.tmImage;
-        for (const base of ['./model/', './']) {
-          try { candidate = await lib.load(base + 'model.json', base + 'metadata.json'); break; }
-          catch (err) { console.warn('모델 경로:', base, err); }
-        }
-        if (!candidate) throw new Error("모델을 찾지 못했습니다. '모델 파일 연결'로 파일 3개를 선택해주세요.");
-      }
-
-      if (task !== modelTask) { candidate?.model?.dispose?.(); return; }
-
-      const mLabels = candidate.getClassLabels();
-      if (!Array.isArray(mLabels) || !mLabels.length) throw new Error('분류 이름이 없는 모델입니다.');
-
-      model = candidate; labels = mLabels; modelKind = kind; modelLoading = false;
-
-      const missing = Object.keys(COLORS).filter(m => !mLabels.some(l => moveOf(l) === m));
-      if (missing.length) {
-        setModelStatus(`⚠️ 연결됨 · ${missing.map(m => COLORS[m].label).join('·')} 클래스 없음 · (${mLabels.join(' / ')})`, 'warn');
-      } else {
-        setModelStatus(`✅ 모델 연결 완료 · ${(kind === 'pose' ? '포즈' : '이미지')} 모델 · ${mLabels.join(' / ')}`, 'ok');
-      }
-
-      // auto-analyze if file is loaded
-      updateAnalyzeBtn();
-      if (inputMode === 'file' && uploadedImg) {
-        await analyzeFileImage();
-      }
-    } catch (e) {
-      if (task === modelTask) {
-        model = null; modelLoading = false;
-        setModelStatus('❌ ' + (e.message || '모델 연결 실패'), 'err');
-      }
-    } finally {
-      if (task === modelTask) modelLoading = false;
-    }
-  }
-
-  // ── Camera status helpers ──
-  function camStatus(text, dotState = '', isErr = false) {
-    $('cam-status-tx').textContent = text;
-    $('cam-dot').className = 'sdot' + (dotState ? ' ' + dotState : '');
-    $('cam-status-ln').className = 'status-ln' + (isErr ? ' err-line' : '');
-  }
-
-  function isDarkFrame(pixels) {
-    let sum = 0, max = 0; const n = pixels.length / 4;
-    if (!n) return false;
-    for (let i = 0; i < pixels.length; i += 4) {
-      const b = (pixels[i] + pixels[i+1] + pixels[i+2]) / 3;
-      sum += b; max = Math.max(max, b);
-    }
-    return (sum / n < 45) && max < 60;
-  }
-
-  function inspectFrame() {
-    const vid = $('video');
-    const track = stream?.getVideoTracks()[0];
-    if (!track || track.readyState === 'ended' || track.muted) return 'waiting';
-    if (vid.readyState < 2 || !vid.videoWidth) return 'waiting';
-    if (vid.currentTime !== lastVideoTime) { lastVideoTime = vid.currentTime; lastVideoAdv = performance.now(); }
-    if (vid.paused || performance.now() - lastVideoAdv > 5000) return 'waiting';
-    try {
-      probeCtx.drawImage(vid, 0, 0, 32, 32);
-      return isDarkFrame(probeCtx.getImageData(0, 0, 32, 32).data) ? 'dark' : 'ready';
-    } catch { return 'unreadable'; }
-  }
-
-  // ── Camera inference loop ──
-  async function classifyFrame(epoch) {
-    if (!model || modelLoading || inference || epoch !== inputEpoch || frameState !== 'ready') return;
-    const vid = $('video');
-    if (!(vid.readyState >= 2 && vid.videoWidth)) return;
-
-    const s = Math.min(vid.videoWidth, vid.videoHeight);
-    inCtx2d.save(); inCtx2d.clearRect(0, 0, 400, 400);
-    inCtx2d.translate(400, 0); inCtx2d.scale(-1, 1); // mirror
-    inCtx2d.drawImage(vid, (vid.videoWidth-s)/2, (vid.videoHeight-s)/2, s, s, 0, 0, 400, 400);
-    inCtx2d.restore();
-
-    const activeModel = model, activeTask = modelTask;
-    const job = modelKind === 'pose'
-      ? activeModel.estimatePose(inCtx).then(async ({ posenetOutput }) => activeModel.predict(posenetOutput))
-      : activeModel.predict(inCtx);
-    inference = job;
-    try {
-      const preds = await job;
-      if (epoch !== inputEpoch || activeModel !== model || activeTask !== modelTask) return;
-      if (!preds.length || preds.some(p => !Number.isFinite(p.probability))) throw new Error('분류 오류');
-      preds.forEach((p, i) => {
-        const v = Math.max(0, Math.min(1, p.probability));
-        smoothed[i] = smoothed[i] === undefined ? v : smoothed[i] * 0.5 + v * 0.5;
-      });
-      renderResults(preds, smoothed);
-    } catch (e) {
-      if (epoch === inputEpoch && activeTask === modelTask) {
-        model = null; candidate?.model?.dispose?.();
-        setModelStatus('AI 분류 오류: ' + e.message, 'err');
-      }
-    } finally {
-      if (inference === job) inference = null;
-    }
-  }
-
-  async function cameraLoop(epoch) {
-    if (epoch !== inputEpoch || camMode !== 'camera' || !stream) return;
-    const st = inspectFrame();
-    if (st !== frameState) {
-      frameState = st;
-      const camName = stream.getVideoTracks()[0]?.label || '카메라';
-      if (st === 'ready') camStatus(camName + ' · 실시간 인식 중', 'on');
-      else if (st === 'dark') camStatus('영상이 너무 어둡습니다. 카메라 가림막을 확인해주세요.', 'warn');
-      else camStatus('카메라 영상을 기다리고 있습니다…');
-    }
-    if (st === 'ready') await classifyFrame(epoch);
-    if (epoch === inputEpoch && camMode === 'camera') {
-      camTimer = setTimeout(() => cameraLoop(epoch), 120);
-    }
-  }
-
-  function resetCamera() {
-    inputEpoch++;
-    clearTimeout(camTimer); camTimer = null;
-    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-    const vid = $('video');
-    vid.pause(); vid.srcObject = null; vid.hidden = true;
-    $('cam-ph').hidden = false;
-    camMode = 'idle'; smoothed = []; frameState = 'waiting';
-    lastVideoTime = -1; lastVideoAdv = 0;
-    $('cam-start').disabled = false;
-    $('cam-stop').disabled = true;
-    $('cam-select').disabled = true;
-    camStatus('웹캠 시작을 눌러주세요.');
-    if (inputMode === 'camera') renderResults(null);
-    $('live-badge').hidden = true;
-  }
-
-  async function startCamera() {
-    resetCamera();
-    const epoch = inputEpoch;
-    $('cam-start').disabled = true;
-    camStatus('카메라 권한을 요청합니다…');
-    try {
-      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
-        throw Object.assign(new Error('이 페이지에서 카메라를 사용할 수 없습니다. HTTPS 주소로 접속해주세요.'), { name: 'SecurityError' });
-      const deviceId = $('cam-select').value;
-      const acquired = await navigator.mediaDevices.getUserMedia({
-        video: deviceId ? { deviceId: { exact: deviceId } } : true, audio: false
-      });
-      if (epoch !== inputEpoch) { acquired.getTracks().forEach(t => t.stop()); return; }
-      stream = acquired; camMode = 'camera'; lastVideoAdv = performance.now();
-      const vid = $('video');
-      vid.srcObject = stream; vid.hidden = false;
-      $('cam-ph').hidden = true;
-      await vid.play();
-      if (epoch !== inputEpoch) return;
-      $('cam-stop').disabled = false;
-      $('cam-select').disabled = false;
-      refreshCameras(epoch);
-      for (const t of stream.getVideoTracks()) {
-        t.addEventListener('ended', () => { if (epoch === inputEpoch) { resetCamera(); camStatus('카메라 연결이 종료됐습니다.', 'err', true); } });
-      }
-      if (!model && !modelLoading && !autoAttempted) connectModel();
-      $('live-badge').hidden = false;
-      void cameraLoop(epoch);
-    } catch (e) {
-      if (epoch === inputEpoch) {
-        const msgs = {
-          NotAllowedError:  '카메라 권한이 차단됐습니다. 주소창 왼쪽 설정에서 허용해주세요.',
-          NotFoundError:    '카메라를 찾지 못했습니다. 웹캠 연결을 확인해주세요.',
-          NotReadableError: '카메라를 열 수 없습니다. 다른 앱이 사용 중일 수 있습니다.',
-          SecurityError:    e.message,
-        };
-        resetCamera();
-        camStatus(msgs[e.name] || e.message, 'err', true);
-        $('cam-start').disabled = false;
-      }
-    }
-  }
-
-  async function refreshCameras(epoch) {
-    if (!navigator.mediaDevices?.enumerateDevices) return;
-    try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      if (epoch !== undefined && epoch !== inputEpoch) return;
-      const sel = $('cam-select');
-      const prev = sel.value;
-      sel.replaceChildren();
-      const def = document.createElement('option'); def.value = ''; def.textContent = '기본 카메라'; sel.append(def);
-      devices.filter(d => d.kind === 'videoinput' && d.deviceId).forEach((d, i) => {
-        const o = document.createElement('option'); o.value = d.deviceId;
-        o.textContent = d.label || '카메라 ' + (i + 1); sel.append(o);
-      });
-      if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
-    } catch {}
-  }
-
-  // ── File upload ──
-  function fileStatus(text, dotState = '', isErr = false) {
-    $('file-status-tx').textContent = text;
-    $('file-dot').className = 'sdot' + (dotState ? ' ' + dotState : '');
-    $('file-status-ln').className = 'status-ln' + (isErr ? ' err-line' : '');
-  }
-
-  function updateAnalyzeBtn() {
-    $('analyze-btn').disabled = !model || !uploadedImg;
-  }
-
-  async function analyzeFileImage() {
-    if (!model || !uploadedImg) {
-      if (!model) fileStatus('모델을 먼저 연결해주세요.', 'warn');
-      return;
-    }
-    fileStatus('색상 분석 중…');
-    try {
-      const img = uploadedImg;
-      const s = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
-      inCtx2d.clearRect(0, 0, 400, 400);
-      inCtx2d.drawImage(img, ((img.naturalWidth || img.width) - s) / 2, ((img.naturalHeight || img.height) - s) / 2, s, s, 0, 0, 400, 400);
-      let preds;
-      if (modelKind === 'pose') {
-        const { posenetOutput } = await model.estimatePose(inCtx);
-        preds = await model.predict(posenetOutput);
-      } else {
-        preds = await model.predict(inCtx);
-      }
-      renderResults(preds, null);
-      fileStatus('분석 완료', 'on');
-    } catch (e) {
-      fileStatus('분석 오류: ' + (e.message || '알 수 없는 오류'), 'err', true);
-    }
-  }
-
-  function loadImage(file) {
-    if (!file || !file.type.startsWith('image/')) {
-      fileStatus('이미지 파일(JPG, PNG 등)만 지원합니다.', 'err', true);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = $('img-preview');
-      img.onload = () => {
-        uploadedImg = img;
-        $('upload-zone').hidden = true;
-        $('file-prev-wrap').hidden = false;
-        $('clear-btn').hidden = false;
-        updateAnalyzeBtn();
-        if (model) {
-          analyzeFileImage();
-        } else {
-          fileStatus('이미지 로드 완료 · 모델을 연결하면 자동으로 분석됩니다.', 'on');
-          if (!autoAttempted) connectModel();
-        }
-      };
-      img.onerror = () => fileStatus('이미지를 불러올 수 없습니다.', 'err', true);
-      img.src = e.target.result;
+  function newGame() {
+    const draw = [];
+    CARD_DEFS.forEach((c) => { if (c.only) return; for (let i = 0; i < (c.copies ?? 1); i++) draw.push(c); });
+    const starKeys = Object.keys(STARS);
+    G = {
+      gid: ++gidCounter, round: 1, turn: 0, busy: false, over: null, log: [],
+      star: starKeys[Math.floor(Math.random() * starKeys.length)], starNo: 1, aiGoal: null,
+      players: [mkPlayer("you", "내 행성", "PLAYER", false), mkPlayer("ai", "상대 행성", "CPU · 목표 기반 탐욕", true)],
+      draw: shuffle(draw), discard: []
     };
-    reader.readAsDataURL(file);
+    lastVals = {};
+    addLog(`새 게임을 시작합니다. 1번째 항성: ${STARS[G.star].name}`);
+    startTurn(0);
+    render();
   }
 
-  function clearImage() {
-    uploadedImg = null;
-    $('img-preview').src = '';
-    $('upload-zone').hidden = false;
-    $('file-prev-wrap').hidden = true;
-    $('clear-btn').hidden = true;
-    $('img-input').value = '';
-    updateAnalyzeBtn();
-    fileStatus('이미지를 업로드해주세요.');
-    renderResults(null);
+  function addLog(t) {
+    G.log.unshift({ r: G.round, t });
+    if (G.log.length > CONFIG.LOG_MAX) G.log.length = CONFIG.LOG_MAX;
   }
 
-  // ── Tab switching ──
-  function switchTab(tab) {
-    inputMode = tab;
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      const active = btn.dataset.tab === tab;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
-    $('tab-camera').hidden = tab !== 'camera';
-    $('tab-file').hidden   = tab !== 'file';
-    if (tab === 'camera') {
-      $('live-badge').hidden = !(camMode === 'camera' && model);
-    } else {
-      $('live-badge').hidden = true;
-      if (uploadedImg && model) analyzeFileImage();
-      else if (!uploadedImg) renderResults(null);
+  function drawCards(n) {
+    const out = [];
+    while (out.length < n) {
+      if (!G.draw.length) {
+        if (!G.discard.length) break;
+        G.draw = shuffle(G.discard); G.discard = [];
+      }
+      out.push(G.draw.pop());
     }
+    return out;
   }
 
-  // ── Event wiring ──
-  $('cam-start').addEventListener('click', () => startCamera());
-  $('cam-stop').addEventListener('click', () => { resetCamera(); camStatus('카메라를 정지했습니다.'); });
-  $('cam-select').addEventListener('change', () => { if (camMode === 'camera') startCamera(); });
+  const effCost = (p, c) => c.cost * (p.exertion > p.exertMax ? CONFIG.OVEREXERT_MULT : 1);
 
-  $('model-btn').addEventListener('click', () => $('model-file-input').click());
-  $('model-file-input').addEventListener('change', e => {
-    const files = Array.from(e.target.files); e.target.value = '';
-    if (files.length) connectModel(files);
+  // ---------- 항성 ----------
+  const star = () => STARS[G.star];
+  const offsetOf = (k) => (star().offset && star().offset[k]) || 0;
+  const effVal = (p, k) => p[k] + offsetOf(k);            // 항성 보정이 반영된 수치
+  const pulseMult = () => star().pulseMult ?? 1;
+  const incomeOf = (p) => Math.max(0, CONFIG.PULSE_ROUND((CONFIG.BASE_INCOME + p.gain) * pulseMult()));
+  const TOTAL_ROUNDS = CONFIG.STAR_INTERVAL * (CONFIG.STAR_CHANGES_TO_END - 1);
+
+  function judge(cat) {
+    const vals = G.players.map((p) => cat.measure(p));
+    const best = cat.better === "low" ? Math.min(...vals) : Math.max(...vals);
+    const winners = vals.map((v, i) => (v === best ? i : -1)).filter((i) => i >= 0);
+    return { vals, winner: winners.length === 1 ? winners[0] : null };
+  }
+
+  function scoreStarChange() {
+    CATEGORIES.forEach((cat) => {
+      const j = judge(cat);
+      const vs = `${G.players[0].name} ${j.vals[0]} vs ${G.players[1].name} ${j.vals[1]}`;
+      if (j.winner == null) { addLog(`${cat.name} 판정: ${vs} → 비김 (승점 없음)`); return; }
+      const w = G.players[j.winner];
+      w.vp += 1;
+      const extra = cat.onWin ? " · " + cat.onWin(w) : "";
+      addLog(`${cat.name} 판정: ${vs} → ${w.name} 승점 +1${extra}`);
+    });
+  }
+
+  function finishGame() {
+    const [a, b] = [G.players[0].vp, G.players[1].vp];
+    declare({ winner: a === b ? null : a > b ? 0 : 1, reason: `승점 ${a} : ${b}` });
+  }
+
+  function changeStar() {
+    addLog(`${star().name} 기간 종료 · 판정`);
+    scoreStarChange();
+    const next = G.starNo + 1;
+    if (next >= CONFIG.STAR_CHANGES_TO_END) { finishGame(); return; }
+    const pool = Object.keys(STARS).filter((k) => k !== G.star);
+    G.star = pool[Math.floor(Math.random() * pool.length)];
+    G.starNo = next;
+    addLog(`항성 교체 → ${star().name} (${G.starNo}번째)`);
+  }
+
+  function startTurn(pi) {
+    const p = G.players[pi];
+    p.exertion = 0;
+    const income = incomeOf(p);
+    p.pulse += income;
+    const bh = star().blackhole ? blackholeCards(CONFIG.BLACKHOLE_GUARANTEE) : [];
+    p.offers = shuffle([...bh, ...drawCards(CONFIG.OFFER_COUNT - bh.length)]);
+    addLog(`${p.name} 턴 시작 · 펄스 +${income} · 카드 ${p.offers.length}장 제시`);
+  }
+
+  function declare(v) {
+    G.over = v;
+    const who = v.winner == null ? "무승부" : G.players[v.winner].name + " 승리";
+    addLog(`게임 종료 · ${who}${v.reason ? " · " + v.reason : ""}`);
+  }
+
+  function draftCard(pi, i) {
+    const p = G.players[pi], c = p.offers[i];
+    if (!c || p.pulse < CONFIG.DRAFT_COST || p.hand.length >= CONFIG.HAND_MAX) return false;
+    p.pulse -= CONFIG.DRAFT_COST;
+    p.hand.push(c);
+    p.offers[i] = null;
+    addLog(`${p.name} · ${c.name} 확보 (펄스 −${CONFIG.DRAFT_COST})`);
+    return true;
+  }
+
+  function checkCond(cond, self, opp) {
+    const who = cond.who === "opponent" ? opp : self;
+    const v = who[cond.stat];
+    switch (cond.op) {
+      case ">=": return v >= cond.value;
+      case "<=": return v <= cond.value;
+      case ">": return v > cond.value;
+      case "<": return v < cond.value;
+      case "==": return v === cond.value;
+    }
+    return false;
+  }
+
+  function snapOf(p) { const o = {}; SNAP_KEYS.forEach((k) => (o[k] = p[k])); return o; }
+
+  function effectText(e) {
+    const bits = [];
+    if (e.if) bits.push(`${e.if.who === "opponent" ? "상대 " : ""}${labelOf(e.if.stat)} ${OPS[e.if.op] || e.if.op} ${e.if.value}이면`);
+    if (e.chance != null && e.chance < 1) bits.push(`${Math.round(e.chance * 100)}% 확률로`);
+    bits.push(`${e.target === "opponent" ? "상대 " : ""}${labelOf(e.stat)} ${deltaPart(e, false)}`);
+    return bits.join(" ");
+  }
+
+  function applyEffects(pi, card) {
+    return applyEffectsTo(G.players[pi], G.players[(pi + 1) % G.players.length], card);
+  }
+
+  // self/opp는 행성 객체 또는 snapOf() 복사본 (AI의 효과 시뮬레이션에도 사용)
+  function applyEffectsTo(self, opp, card) {
+    const effSnap = (p) => { const o = snapOf(p); VAR_KEYS.forEach((k) => (o[k] = effVal(p, k))); return o; };
+    const sSelf = effSnap(self), sOpp = effSnap(opp); // 조건 판정용 스냅샷 (항성 보정 반영)
+    const missed = [];
+    for (const e of card.effects || []) {
+      if (e.if && !checkCond(e.if, sSelf, sOpp)) { missed.push(effectText(e)); continue; }
+      if (e.chance != null && Math.random() >= e.chance) { missed.push(effectText(e)); continue; }
+      const tgt = e.target === "opponent" ? opp : self;
+      if (e.set !== undefined) { tgt[e.stat] = e.set; continue; }
+      let delta = e.delta;
+      const st = star();
+      if (e.stat === "temp") {
+        if (delta > 0 && st.tempPosMult) delta *= st.tempPosMult;
+        if (delta < 0 && st.tempNegMult) delta *= st.tempNegMult;
+      }
+      if (e.stat === "pulse" && delta > 0) delta = CONFIG.PULSE_ROUND(delta * pulseMult());
+      let next = tgt[e.stat] + delta;
+      if (e.stat === "pulse" || e.stat === "exertion" || e.stat === "exertMax") next = Math.max(0, next);
+      tgt[e.stat] = next;
+    }
+    return missed;
+  }
+
+  function playCard(pi, hi) {
+    const p = G.players[pi], card = p.hand[hi];
+    if (!card) return false;
+    const cost = effCost(p, card);
+    if (p.pulse < cost) return false;
+    p.pulse -= cost;
+    p.exertion += card.exert ?? CONFIG.EXERTION_PER_PLAY;
+    const before = G.players.map(snapOf);
+    const missed = applyEffects(pi, card);
+    p.diversity += card.diversity ?? card.score ?? 0;
+    p.hand.splice(hi, 1);
+    if (!card.only) G.discard.push(card);
+
+    const changes = [];
+    G.players.forEach((q, qi) => {
+      SNAP_KEYS.forEach((k) => {
+        const d = q[k] - before[qi][k];
+        if (d) changes.push(`${qi === pi ? "" : "상대 "}${labelOf(k)} ${fmt(d)}`);
+      });
+    });
+    addLog(`${p.name} · ${card.name} 사용 (펄스 −${cost})` + (changes.length ? " → " + changes.join(", ") : "") + (missed.length ? ` · 불발: ${missed.join(", ")}` : ""));
+    return true;
+  }
+
+  const canAct = () => !G.over && !G.busy && G.turn === 0;
+
+  async function advance() {
+    const gid = G.gid;
+    const cur = G.players[G.turn];
+    G.discard.push(...cur.offers.filter((c) => c && !c.only)); // 전용 카드는 덱에 섞지 않음
+    cur.offers = [];
+    G.turn = (G.turn + 1) % G.players.length;
+    if (G.turn === 0) {
+      G.round++;
+      if ((G.round - 1) % CONFIG.STAR_INTERVAL === 0) {
+        changeStar();
+        if (G.over) { G.round--; render(); return; }
+      }
+    }
+    startTurn(G.turn);
+    render();
+    if (!G.over && G.players[G.turn].isAI) await aiTurn(gid);
+  }
+
+  function endTurn() {
+    if (!canAct()) return;
+    addLog(`${G.players[0].name} 턴 종료`);
+    advance();
+  }
+
+  // ---------- AI: 목표 기반 탐욕 + 가중치 확률 ----------
+  const catById = (id) => CATEGORIES.find((c) => c.id === id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  // 분야별 우세 폭: 클수록 me가 앞섭니다 (거주가능성은 값이 낮을수록 우세)
+  const aiLead = (cat, me, opp) => (cat.better === "low" ? cat.measure(opp) - cat.measure(me) : cat.measure(me) - cat.measure(opp));
+
+  // items: { v(가치), ... } 중 하나를 exp(v / temperature)에 비례하는 확률로 선택
+  function weightedPick(items) {
+    const T = Math.max(0.05, AI.temperature);
+    const ws = items.map((it) => Math.exp(Math.max(-8, Math.min(8, it.v / T))));
+    let r = Math.random() * ws.reduce((s, w) => s + w, 0);
+    for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  // 목표 선택: 현재 목표의 우세 폭이 기준 미만이면 유지, 이상이면 우세 폭이 기준 미만인 다른 분야 중에서 가중치로 선택
+  function aiPickGoal(pi) {
+    const me = G.players[pi], opp = G.players[(pi + 1) % G.players.length];
+    const th = rand(AI.leadSwitch[0], AI.leadSwitch[1]);
+    const lead = {};
+    CATEGORIES.forEach((c) => (lead[c.id] = aiLead(c, me, opp)));
+    if (G.aiGoal && lead[G.aiGoal] < th && lead[G.aiGoal] > -AI.giveUp) return G.aiGoal;
+    const atStart = G.players.every((p) => VAR_KEYS.every((k) => p[k] === 0));
+    const pool = CATEGORIES.filter((c) => c.id !== G.aiGoal && lead[c.id] < th && !(c.aiSkipAtStart && atStart))
+      .map((c) => ({ c, w: lead[c.id] <= -AI.giveUp ? AI.hopelessWeight : 1 + (lead[c.id] <= 0 ? AI.behindBonus : 0) }));
+    if (!pool.length) return G.aiGoal || CATEGORIES.find((c) => !c.aiSkipAtStart).id;
+    let r = Math.random() * pool.reduce((s, x) => s + x.w, 0);
+    for (const x of pool) { r -= x.w; if (r <= 0) return x.c.id; }
+    return pool[pool.length - 1].c.id;
+  }
+
+  function aiSetGoal(pi) {
+    const next = aiPickGoal(pi);
+    if (next === G.aiGoal) return;
+    G.aiGoal = next;
+    if (AI.logGoal) addLog(`${G.players[pi].name} 목표 → ${catById(next).name}`);
+  }
+
+  // 카드를 사용했을 때의 기대 가치(소모값 제외). 확률 효과는 시뮬레이션 평균으로 계산합니다.
+  function aiValue(card, pi) {
+    const me = G.players[pi], opp = G.players[(pi + 1) % G.players.length];
+    const random = (card.effects || []).some((e) => e.chance != null && e.chance < 1);
+    const N = random ? AI.samples : 1;
+    const base = {};
+    CATEGORIES.forEach((c) => (base[c.id] = aiLead(c, me, opp)));
+    const remain = Math.max(0, (TOTAL_ROUNDS - G.round) / TOTAL_ROUNDS);
+    let total = 0;
+    for (let s = 0; s < N; s++) {
+      const a = snapOf(me), b = snapOf(opp);
+      applyEffectsTo(a, b, card);
+      a.diversity += card.diversity ?? card.score ?? 0;
+      let v = 0;
+      CATEGORIES.forEach((c) => { v += (c.id === G.aiGoal ? 1 : AI.sideWeight) * (aiLead(c, a, b) - base[c.id]); });
+      v += (a.gain - me.gain) * AI.gainValue * remain;
+      v += ((a.pulse - me.pulse) + (opp.pulse - b.pulse)) * AI.pulseValue;
+      v += (a.exertMax - me.exertMax) * AI.exertMaxValue;
+      total += v;
+    }
+    return total / N;
+  }
+
+  async function aiTurn(gid) {
+    G.busy = true; render();
+    const pi = G.turn, p = G.players[pi];
+    await sleep(AI.delay);
+    if (G.gid !== gid) return;
+    aiSetGoal(pi); render();
+
+    // 1) 확보: 제시 카드 중 가치에 비례한 확률로 고르고, '그만하기'가 뽑히면 중단
+    for (let n = 0; n < AI.draftMax; n++) {
+      if (p.pulse - CONFIG.DRAFT_COST < AI.keepPulse || p.hand.length >= CONFIG.HAND_MAX) break;
+      const cands = [];
+      p.offers.forEach((c, i) => { if (c) cands.push({ kind: "draft", i, v: 0.7 * (aiValue(c, pi) - c.cost * AI.costWeight) - AI.handPenalty * p.hand.length }); });
+      if (!cands.length) break;
+      cands.push({ kind: "stop", v: AI.endValue });
+      const pick = weightedPick(cands);
+      if (pick.kind === "stop") break;
+      draftCard(pi, pick.i); render();
+      await sleep(AI.delay);
+      if (G.gid !== gid) return;
+    }
+
+    // 2) 사용: 손패 중 사용 가능한 카드를 가치에 비례한 확률로 고르고, '그만하기'가 뽑히면 중단
+    for (let n = 0; n < AI.maxPlays && !G.over; n++) {
+      aiSetGoal(pi);
+      const cands = [];
+      p.hand.forEach((c, i) => { const cost = effCost(p, c); if (cost <= p.pulse) cands.push({ kind: "play", i, v: aiValue(c, pi) - cost * AI.costWeight + AI.playBias }); });
+      if (!cands.length) break;
+      cands.push({ kind: "stop", v: AI.endValue });
+      const pick = weightedPick(cands);
+      if (pick.kind === "stop") break;
+      playCard(pi, pick.i); render();
+      await sleep(AI.delay);
+      if (G.gid !== gid) return;
+    }
+    if (G.over) { G.busy = false; render(); return; }
+    addLog(`${p.name} 턴 종료`);
+    G.busy = false;
+    await advance();
+  }
+
+  // ---------- 렌더링 ----------
+  function effectHTML(e) {
+    const bits = [];
+    if (e.if) bits.push(`<span class="cond">${e.if.who === "opponent" ? "상대 " : ""}${labelOf(e.if.stat)} ${OPS[e.if.op] || e.if.op} ${e.if.value}이면</span>`);
+    if (e.chance != null && e.chance < 1) bits.push(`<span class="cond">${Math.round(e.chance * 100)}% 확률로</span>`);
+    bits.push(`${e.target === "opponent" ? "상대 " : ""}${labelOf(e.stat)} ${deltaPart(e, true)}`);
+    return `<li style="--c:var(${colorOf(e.stat)})"><i class="dot"></i><span>${bits.join(" ")}</span></li>`;
+  }
+
+  function cardHTML(c, mode, p, i) {
+    const hand = mode === "hand";
+    const cost = hand ? effCost(p, c) : c.cost;
+    const dbl = hand && cost !== c.cost;
+    let reason = "";
+    if (G.over) reason = "게임이 끝났습니다";
+    else if (G.busy || G.turn !== 0) reason = "상대 턴입니다";
+    else if (hand && p.pulse < cost) reason = `펄스 부족 (필요 ${cost})`;
+    else if (!hand && p.pulse < CONFIG.DRAFT_COST) reason = "펄스 부족";
+    else if (!hand && p.hand.length >= CONFIG.HAND_MAX) reason = "손패가 가득 찼습니다";
+    return `<button class="card" type="button" data-i="${i}"${reason ? ` disabled title="${esc(reason)}"` : ""}>
+      <span class="c-top"><b class="c-name">${esc(c.name)}</b><span class="c-cost${dbl ? " dbl" : ""}" title="소모값">${cost}${dbl ? "<small>×2</small>" : ""}</span></span>
+      ${c.only ? `<span class="c-only">${esc(STARS[c.only].name)} 전용</span>` : ""}
+      <ul class="fx">${(c.effects || []).map(effectHTML).join("")}</ul>
+      ${c.text ? `<p class="c-text">${esc(c.text)}</p>` : ""}
+      <span class="c-foot">${(c.diversity ?? c.score) ? `<span class="c-score">다양성 +${c.diversity ?? c.score}</span>` : "<span></span>"}<span class="c-act">${hand ? "사용" : "확보 · 펄스 " + CONFIG.DRAFT_COST}</span></span>
+    </button>`;
+  }
+
+  function planetHTML(i) {
+    const p = G.players[i];
+    const active = G.turn === i && !G.over;
+    const R = CONFIG.GAUGE_RANGE;
+    const gauges = VAR_KEYS.map((k) => {
+      const v = effVal(p, k), w = (Math.min(Math.abs(v), R) / R) * 50, left = v >= 0 ? 50 : 50 - w;
+      return `<li class="g" style="--c:var(${STATS[k].color})"><span class="g-name">${STATS[k].label}</span><div class="g-track"><i class="g-fill" style="left:${left}%;width:${w}%"></i><i class="g-zero"></i></div><b class="g-val" data-k="${i}.${k}">${fmt(v)}</b></li>`;
+    }).join("");
+    const offs = Object.entries(star().offset || {}).map(([k, v]) => `${labelOf(k)} ${fmt(v)}`);
+    const offsetNote = offs.length ? `<p class="p-meta">항성 보정(${esc(star().name)}): ${offs.join(", ")}</p>` : "";
+    const over = p.exertion > p.exertMax;
+    const pipCount = Math.max(p.exertMax, p.exertion);
+    const pips = Array.from({ length: pipCount }, (_, n) => `<span class="pip${n < p.exertion ? " on" : ""}${n >= p.exertMax ? " over" : ""}"></span>`).join("");
+    return `<section class="planet${active ? " active" : ""}" aria-label="${esc(p.name)}">
+      <div class="p-head"><div><span class="p-tag">${esc(p.tag)}</span><h2>${esc(p.name)}</h2></div>${active ? '<span class="chip">진행 중</span>' : ""}</div>
+      <div class="score"><span>승점</span><b data-k="${i}.vp">${p.vp}</b></div>
+      <div class="sub"><span>다양성 지수</span><b data-k="${i}.diversity">${p.diversity}</b></div>
+      <ul class="gauges">${gauges}</ul>${offsetNote}
+      <dl class="res">
+        <div><dt>펄스</dt><dd data-k="${i}.pulse">${p.pulse}</dd><small>카드 확보·사용</small></div>
+        <div><dt>펄스 생산</dt><dd data-k="${i}.gain">${fmt(p.gain)}</dd><small>수입 ${incomeOf(p)} / 턴${pulseMult() !== 1 ? " (×" + pulseMult() + ")" : ""}</small></div>
+        <div class="ex${over ? " over" : ""}"><dt>이그지션</dt><dd data-k="${i}.exertion">${p.exertion} / ${p.exertMax}</dd><div class="pips">${pips}</div><small>${over ? "초과 · 카드 소모값 ×" + CONFIG.OVEREXERT_MULT : "초과 시 카드 소모값 ×" + CONFIG.OVEREXERT_MULT}</small></div>
+      </dl>
+      <p class="p-meta">손패 ${p.hand.length} / ${CONFIG.HAND_MAX}</p>
+      ${p.isAI && AI.showGoal && G.aiGoal ? `<p class="p-meta">목표: ${esc(catById(G.aiGoal).name)} (우세 폭 ${fmt(aiLead(catById(G.aiGoal), p, G.players[(i + 1) % G.players.length]))})</p>` : ""}
+    </section>`;
+  }
+
+  function starHTML() {
+    const s = star();
+    const rem = CONFIG.STAR_INTERVAL - ((G.round - 1) % CONFIG.STAR_INTERVAL);
+    const last = G.starNo + 1 >= CONFIG.STAR_CHANGES_TO_END;
+    const meta = G.over ? "종료" : `${G.starNo}번째 항성 · ${rem}라운드 후 ${last ? "최종 판정 · 종료" : "판정 · 항성 교체"}`;
+    const segs = Array.from({ length: TOTAL_ROUNDS }, (_, n) => {
+      const r = n + 1;
+      const done = G.over ? r <= G.round : r < G.round;
+      return `<i class="seg${done ? " done" : ""}${r === G.round && !G.over ? " cur" : ""}${r % CONFIG.STAR_INTERVAL === 0 && r < TOTAL_ROUNDS ? " end" : ""}" title="R${r}"></i>`;
+    }).join("");
+    const rows = CATEGORIES.map((cat) => {
+      const j = judge(cat);
+      const lead = j.winner == null ? ["tie", "동률"] : j.winner === 0 ? ["me", "내 행성 우세"] : ["opp", "상대 우세"];
+      return `<div class="j-row"><div class="j-name"><b>${cat.name}</b><small>${cat.desc}</small></div><span class="j-v">${j.vals[0]}</span><span class="j-v">${j.vals[1]}</span><span class="j-lead ${lead[0]}">${lead[1]}</span></div>`;
+    }).join("");
+    return `<div class="zone-head"><h3>항성 · 판정</h3><small>${meta}</small></div>
+      <div class="star-body"><i class="star-disc" style="--s1:${s.c1};--s2:${s.c2}"></i>
+        <div><b class="star-name">${esc(s.name)}</b><p class="star-desc">${esc(s.desc)}</p>${s.placeholder ? `<p class="star-desc warn">※ ${esc(s.placeholder)}</p>` : ""}</div></div>
+      <div class="timeline" aria-label="라운드 진행">${segs}</div>
+      <div class="judge"><div class="j-row j-head"><span></span><span class="j-v">내 행성</span><span class="j-v">상대</span><span></span></div>${rows}</div>`;
+  }
+
+  function hintText() {
+    if (G.over) {
+      const v = G.over;
+      return `게임 종료 · ${v.winner == null ? "무승부" : G.players[v.winner].name + " 승리"}${v.reason ? " · " + v.reason : ""}`;
+    }
+    if (G.turn !== 0) return `${G.players[G.turn].name}이(가) 행동 중입니다…`;
+    if (G.players[0].exertion > G.players[0].exertMax) return "이그지션 초과: 카드 소모값이 2배입니다.";
+    return "제시 카드를 펄스 1로 확보하고, 손패의 카드를 사용하세요. 끝나면 턴 종료.";
+  }
+
+  function render() {
+    const me = G.players[0];
+    $("planets").innerHTML = [...G.players.keys()].reverse().map(planetHTML).join("");
+
+    $("offers").innerHTML = me.offers.length
+      ? me.offers.map((c, i) => (c ? cardHTML(c, "offer", me, i) : '<div class="slot">확보됨</div>')).join("")
+      : Array.from({ length: CONFIG.OFFER_COUNT }, () => '<div class="slot">대기</div>').join("");
+    $("offer-meta").textContent = `턴당 ${CONFIG.OFFER_COUNT}장 · 확보 펄스 ${CONFIG.DRAFT_COST}`;
+
+    $("hand").innerHTML = me.hand.length
+      ? me.hand.map((c, i) => cardHTML(c, "hand", me, i)).join("")
+      : '<p class="empty" style="grid-column:1/-1">손패가 비어 있습니다. 제시 카드를 확보하세요.</p>';
+    $("hand-meta").textContent = `${me.hand.length} / ${CONFIG.HAND_MAX}`;
+
+    $("hint").textContent = hintText();
+    $("hint").classList.toggle("over", !!G.over);
+    $("btn-end").disabled = !canAct();
+    $("turnbox").innerHTML = G.over ? "<b>GAME OVER</b>" : `ROUND <b>${G.round}</b> / ${TOTAL_ROUNDS} · ${esc(G.players[G.turn].name)}`;
+    $("star").innerHTML = starHTML();
+    $("log").innerHTML = G.log.map((l) => `<li><span class="rd">R${l.r}</span><span>${esc(l.t)}</span></li>`).join("");
+
+    document.querySelectorAll("[data-k]").forEach((el) => {
+      const k = el.dataset.k, v = el.textContent;
+      if (lastVals[k] !== undefined && lastVals[k] !== v) el.classList.add("flash");
+      lastVals[k] = v;
+    });
+  }
+
+  // ---------- 카드 도감 ----------
+  let codexFilter = "all";
+  function codexCardHTML(c) {
+    const d = c.diversity ?? c.score ?? 0;
+    return `<div class="card static">
+      <span class="c-top"><b class="c-name">${esc(c.name)}</b><span class="c-cost" title="소모값">${c.cost}</span></span>
+      ${c.only ? `<span class="c-only">${esc(STARS[c.only].name)} 전용</span>` : ""}
+      <ul class="fx">${(c.effects || []).map(effectHTML).join("")}</ul>
+      ${c.text ? `<p class="c-text">${esc(c.text)}</p>` : ""}
+      <span class="c-foot">${d ? `<span class="c-score">다양성 +${d}</span>` : "<span></span>"}<span class="c-act">${(() => { const v = cardValue(c); return v == null ? "특수" : "가치 ≈ " + Math.round(v * 10) / 10; })()} · ${c.only ? "항성 제시" : "덱 " + (c.copies ?? 1) + "장"}</span></span>
+    </div>`;
+  }
+  function renderCodex() {
+    const onlyKeys = [...new Set(CARD_DEFS.filter((c) => c.only).map((c) => c.only))];
+    const filters = [["all", "전체"], ["normal", "일반"], ...onlyKeys.map((k) => [k, STARS[k].name + " 전용"])];
+    if (!filters.some(([k]) => k === codexFilter)) codexFilter = "all";
+    $("codex-filters").innerHTML = filters.map(([k, label]) => `<button class="fbtn" type="button" data-f="${k}" aria-pressed="${k === codexFilter}">${esc(label)}</button>`).join("");
+    const list = CARD_DEFS.filter((c) => codexFilter === "all" || (codexFilter === "normal" ? !c.only : c.only === codexFilter))
+      .sort((a, b) => !!a.only - !!b.only);
+    $("codex-cards").innerHTML = list.map(codexCardHTML).join("");
+    $("codex-meta").textContent = `${list.length}종 표시 · 전체 ${CARD_DEFS.length}종`;
+  }
+  function setView(v) {
+    const codex = v === "codex";
+    $("view-game").hidden = codex;
+    $("view-codex").hidden = !codex;
+    document.querySelectorAll(".vtab").forEach((b) => { const on = b.dataset.v === v; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
+    if (codex) renderCodex();
+    try { const h = codex ? "#codex" : "#game"; if (location.hash !== h) location.hash = h; } catch {}
+  }
+  document.querySelectorAll(".vtab").forEach((b) => b.addEventListener("click", () => setView(b.dataset.v)));
+  $("codex-filters").addEventListener("click", (e) => {
+    const b = e.target.closest(".fbtn"); if (!b) return;
+    codexFilter = b.dataset.f; renderCodex();
   });
+  window.addEventListener("hashchange", () => setView(location.hash === "#codex" ? "codex" : "game"));
 
-  $('threshold').addEventListener('input', () => {
-    $('thr-val').textContent = $('threshold').value + '%';
+  // ---------- 이벤트 ----------
+  $("offers").addEventListener("click", (e) => {
+    const b = e.target.closest(".card"); if (!b || !canAct()) return;
+    if (draftCard(0, Number(b.dataset.i))) render();
   });
-
-  // Settings panel toggle
-  $('set-toggle').addEventListener('click', () => {
-    const panel = $('set-panel');
-    const isOpen = !panel.hidden;
-    panel.hidden = isOpen;
-    $('set-toggle').setAttribute('aria-expanded', String(!isOpen));
+  $("hand").addEventListener("click", (e) => {
+    const b = e.target.closest(".card"); if (!b || !canAct()) return;
+    if (playCard(0, Number(b.dataset.i))) render();
   });
+  $("btn-end").addEventListener("click", endTurn);
+  $("btn-new").addEventListener("click", newGame);
 
-  // Tabs
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-
-  // File input
-  $('img-input').addEventListener('change', e => {
-    if (e.target.files[0]) loadImage(e.target.files[0]);
-  });
-
-  // Drag-and-drop
-  const uz = $('upload-zone');
-  uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('dragover'); });
-  uz.addEventListener('dragleave', e => { if (!uz.contains(e.relatedTarget)) uz.classList.remove('dragover'); });
-  uz.addEventListener('drop', e => {
-    e.preventDefault(); uz.classList.remove('dragover');
-    const f = e.dataTransfer.files[0];
-    if (f) loadImage(f);
-  });
-
-  $('analyze-btn').addEventListener('click', () => analyzeFileImage());
-  $('clear-btn').addEventListener('click', () => clearImage());
-
-  navigator.mediaDevices?.addEventListener?.('devicechange', () => refreshCameras());
-  window.addEventListener('pagehide', () => { inputEpoch++; if (stream) stream.getTracks().forEach(t => t.stop()); });
-
-  // Auto-connect model on page load
-  connectModel();
+  window.EXOPLANET = { CONFIG, CARD_DEFS, AI, STARS, CATEGORIES, scoreStarChange, render, playCard, cardValue, aiPickGoal, aiValue, aiLead, get state() { return G; } };
+  newGame();
+  setView(location.hash === "#codex" ? "codex" : "game");
 })();
 </script>
-
-</body></html>
+</body>
+</html>
